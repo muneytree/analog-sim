@@ -1,6 +1,8 @@
 // Rust advances every jack and scope. The worklet's read count tells it how
 // many samples the device needs, including when speaker monitoring is muted.
 const processor = new URL("./sim-worklet.js", import.meta.url);
+const build = new URL(import.meta.url).searchParams.get("build");
+if (build) processor.searchParams.set("build", build);
 let context;
 let session;
 let moduleReady;

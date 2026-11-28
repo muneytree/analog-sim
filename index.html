@@ -19,10 +19,16 @@
   <noscript>Enable JavaScript to run the patching canvas.</noscript>
   <script type="module">
     const status = document.querySelector("#status");
+    const build = "1b87c8c0a0105149";
+    function asset(name) {
+      const url = new URL(name, document.baseURI);
+      url.searchParams.set("build", build);
+      return url;
+    }
     try {
       if (location.protocol === "file:") throw new Error("Serve this folder over HTTPS or localhost.");
-      const [, app] = await Promise.all([import("./audio.js"), import("./analog_sim.js")]);
-      await app.default();
+      const [, app] = await Promise.all([import(asset("./audio.js")), import(asset("./analog_sim.js"))]);
+      await app.default({ module_or_path: asset("./analog_sim_bg.wasm") });
       await app.start(document.querySelector("#sim"), new URL(location.href).searchParams.get("patch") || "");
       status.remove();
     } catch (error) {
