@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171b1d">
+  <meta name="description" content="Analog computer simulation inspired by THE ANALOG THING.">
+  <title>Analog Sim</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #171b1d; color: #eeeae1; }
+    #sim { display: block; width: 100%; height: 100%; touch-action: none; }
+    #status { position: absolute; inset: 0; margin: auto; padding: 1rem; width: fit-content; height: fit-content; max-width: 36em; font: 1rem/1.5 system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <canvas id="sim" tabindex="0" aria-label="Analog Sim patching canvas"></canvas>
+  <p id="status" role="status">Opening Analog Sim…</p>
+  <noscript>Enable JavaScript to run the patching canvas.</noscript>
+  <script type="module">
+    const status = document.querySelector("#status");
+    try {
+      if (location.protocol === "file:") throw new Error("Serve this folder over HTTPS or localhost.");
+      const [, app] = await Promise.all([import("./audio.js"), import("./analog_sim.js")]);
+      await app.default();
+      await app.start(document.querySelector("#sim"), new URL(location.href).searchParams.get("patch") || "");
+      status.remove();
+    } catch (error) {
+      status.textContent = "Analog Sim could not start. " + (error?.message || error);
+      console.error(error);
+    }
+  </script>
+</body>
+</html>
