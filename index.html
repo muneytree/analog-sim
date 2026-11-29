@@ -9,17 +9,41 @@
   <link rel="icon" href="data:,">
   <style>
     html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #171b1d; color: #eeeae1; }
-    #sim { display: block; width: 100%; height: 100%; touch-action: none; }
+    body { display: flex; --reader-share: 42%; }
+    #sim { display: block; flex: 1 1 0; min-width: 0; min-height: 0; width: 100%; height: 100%; touch-action: none; }
+    #note-reader { flex: 0 0 var(--reader-share); min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #1b252a; font: 13px/1.4 system-ui, sans-serif; }
+    #note-reader header { min-height: 34px; display: flex; align-items: center; gap: 12px; padding: 0 9px; }
+    #note-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    #note-reader a { color: #d4dfe1; white-space: nowrap; }
+    #note-reader button { color: inherit; border: 0; background: transparent; font: 21px/1 system-ui, sans-serif; min-width: 30px; height: 30px; cursor: pointer; }
+    #note-reader iframe { width: 100%; min-height: 0; flex: 1; background: white; border: 0; }
+    #note-divider { flex: 0 0 7px; background: #324147; cursor: col-resize; touch-action: none; }
+    #note-divider:hover, #note-divider:focus-visible { background: #83979e; }
+    #note-divider.resizing ~ #note-reader iframe { pointer-events: none; }
+    #note-reader[hidden], #note-divider[hidden] { display: none; }
+    @media (max-width: 720px) {
+      body { flex-direction: column; }
+      #note-divider { cursor: row-resize; }
+    }
     #status { position: absolute; inset: 0; margin: auto; padding: 1rem; width: fit-content; height: fit-content; max-width: 36em; font: 1rem/1.5 system-ui, sans-serif; }
   </style>
 </head>
 <body>
   <canvas id="sim" tabindex="0" aria-label="Analog Sim patching canvas"></canvas>
+  <div id="note-divider" role="separator" aria-label="Resize application note" aria-controls="note-reader" aria-orientation="vertical" aria-valuemin="25" aria-valuemax="66" aria-valuenow="42" tabindex="0" hidden></div>
+  <aside id="note-reader" aria-labelledby="note-title" hidden>
+    <header>
+      <span id="note-title"></span>
+      <a id="note-original" target="_blank" rel="noopener">Open original</a>
+      <button id="note-close" type="button" aria-label="Close application note" title="Close application note">×</button>
+    </header>
+    <iframe id="note-frame" title="Application note PDF"></iframe>
+  </aside>
   <p id="status" role="status">Opening Analog Sim…</p>
   <noscript>Enable JavaScript to run the patching canvas.</noscript>
   <script type="module">
     const status = document.querySelector("#status");
-    const build = "713faf3a105f620d";
+    const build = "df6a47bf29174ef9";
     function asset(name) {
       const url = new URL(name, document.baseURI);
       url.searchParams.set("build", build);
@@ -27,7 +51,7 @@
     }
     try {
       if (location.protocol === "file:") throw new Error("Serve this folder over HTTPS or localhost.");
-      const [, app] = await Promise.all([import(asset("./audio.js")), import(asset("./analog_sim.js"))]);
+      const [, , app] = await Promise.all([import(asset("./audio.js")), import(asset("./note-reader.js")), import(asset("./analog_sim.js"))]);
       await app.default({ module_or_path: asset("./analog_sim_bg.wasm") });
       await app.start(document.querySelector("#sim"), new URL(location.href).searchParams.get("patch") || "");
       status.remove();
